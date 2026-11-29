@@ -3,7 +3,7 @@
 import { asciiTrim } from '../common/utils.ts'
 import type StateBlock from './state_block.ts'
 
-export default function lheading (state: StateBlock, startLine: number, endLine: number/*, silent */): boolean {
+export default function lheading (state: StateBlock, startLine: number, endLine: number, silent?: boolean): boolean {
   const terminatorRules = state.md.block.ruler.getRules('paragraph')
 
   // if it's indented more than 3 spaces, it should be a code block
@@ -62,6 +62,13 @@ export default function lheading (state: StateBlock, startLine: number, endLine:
     // Didn't find valid underline
     state.parentType = oldParentType
     return false
+  }
+
+  // A probe from the reference rule only needs to know a heading would
+  // start here. Don't emit tokens or move the line cursor.
+  if (silent) {
+    state.parentType = oldParentType
+    return true
   }
 
   const content = asciiTrim(state.getLines(startLine, nextLine, state.blkIndent, false))

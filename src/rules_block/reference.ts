@@ -1,5 +1,7 @@
 import { isSpace, normalizeReference } from '../common/utils.ts'
 import type StateBlock from './state_block.ts'
+import lheading from './lheading.ts'
+import paragraph from './paragraph.ts'
 
 // CommonMark limits reference labels to 999 Unicode code points.
 const MAX_LABEL_LENGTH = 999
@@ -68,7 +70,40 @@ function getNextLinePos (state: StateBlock, nextLine: number) {
   return state.bMarks[nextLine] + state.tShift[nextLine]
 }
 
-export default function reference (state: StateBlock, startLine: number, _endLine: number, silent: boolean): boolean {
+// A reference definition starts a paragraph. Lines that cannot interrupt
+// that paragraph (indented code, plain text, an empty list item) stay with
+// it instead of becoming the next block.
+function continuesParagraph (state: StateBlock, line: number, endLine: number): boolean {
+  if (line >= endLine || state.isEmpty(line)) return false
+
+  // Indented more than a paragraph can interrupt: lazy continuation.
+  if (state.sCount[line] - state.blkIndent > 3) return true
+  if (state.sCount[line] < 0) return true
+
+  // Another definition is its own block. A later one absorbs what follows.
+  if (reference(state, line, endLine, true)) return false
+
+  // Setext headings are not paragraph terminators, but they replace
+  // the paragraph when the underline is already on the next lines.
+  if (lheading(state, line, endLine, true)) return false
+
+  const terminatorRules = state.md.block.ruler.getRules('paragraph')
+  const oldParentType = state.parentType
+  state.parentType = 'paragraph'
+
+  let terminate = false
+  for (let i = 0, l = terminatorRules.length; i < l; i++) {
+    if (terminatorRules[i](state, line, endLine, true)) {
+      terminate = true
+      break
+    }
+  }
+
+  state.parentType = oldParentType
+  return !terminate
+}
+
+export default function reference (state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
   const src = state.src
   let pos = state.bMarks[startLine] + state.tShift[startLine]
   let nextLine = startLine + 1
@@ -243,5 +278,10 @@ export default function reference (state: StateBlock, startLine: number, _endLin
   token.meta = meta
 
   state.line = nextLine
+
+  if (continuesParagraph(state, nextLine, endLine)) {
+    paragraph(state, nextLine, endLine)
+  }
+
   return true
 }

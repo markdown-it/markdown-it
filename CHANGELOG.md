@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- A link reference definition starts a paragraph, so the following lines
+  stay with that paragraph when they would not interrupt one (#1228).
+
+
 ## [15.0.3] - 2026-10-16
 
 ### Changed

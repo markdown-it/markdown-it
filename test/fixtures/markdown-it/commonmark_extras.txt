@@ -509,12 +509,15 @@ test
 test
 ]</p>
 .
+A reference inside a blockquote starts a paragraph, so the next line
+is a lazy continuation (CommonMark, #1228).
 .
 > [foo]: bar
 [foo]
 .
-<blockquote></blockquote>
+<blockquote>
 <p><a href="bar">foo</a></p>
+</blockquote>
 .
 
 Coverage. Tabs in blockquotes.
@@ -922,4 +925,61 @@ No stripping when a code span is all spaces (CommonMark 0.31.2 6.1).
 `   `
 .
 <p><code>   </code></p>
+.
+
+Issue #1228. A reference definition starts a paragraph, so indented
+text is paragraph content rather than a code block.
+.
+[q]: /r
+    code
+.
+<p>code</p>
+.
+
+The same line stays inside the list item, as a tight item.
+.
+1. [q]: /r
+foo
+.
+<ol>
+<li>foo</li>
+</ol>
+.
+
+An empty list marker cannot interrupt that paragraph.
+.
+[t]:[foo
+* 
+bar
+.
+<p>*
+bar</p>
+.
+
+A list marker with content still ends the paragraph.
+.
+[q]: /r
+- item
+.
+<ul>
+<li>item</li>
+</ul>
+.
+
+A setext underline still makes the following lines a heading.
+.
+[foo]: /url
+bar
+===
+.
+<h1>bar</h1>
+.
+
+A second definition is its own block and absorbs the indented line.
+.
+[a]: /a
+[b]: /b
+    code
+.
+<p>code</p>
 .
