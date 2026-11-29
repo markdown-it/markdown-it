@@ -355,6 +355,18 @@ describe('Misc', function () {
 
     assert.strictEqual(md.render('![a \\* *b* &amp; c](/u)'),
       '<p><img src="/u" alt="a * b &amp; c"></p>\n')
+
+    assert.strictEqual(md.render('![outer ![a \\* b](/inner)](/outer)'),
+      '<p><img src="/outer" alt="outer a * b"></p>\n')
+
+    assert.strictEqual(md.render('![outer ![a &amp; b](/inner)](/outer)'),
+      '<p><img src="/outer" alt="outer a &amp; b"></p>\n')
+
+    assert.strictEqual(md.render('![outer ![a &lt; b](/inner)](/outer)'),
+      '<p><img src="/outer" alt="outer a &lt; b"></p>\n')
+
+    assert.strictEqual(md.render('![o ![m ![a &amp; b](/i)](/m)](/o)'),
+      '<p><img src="/o" alt="o m a &amp; b"></p>\n')
   })
 
   it('Should escape surrogate pairs (coverage)', function () {

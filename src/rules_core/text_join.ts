@@ -15,6 +15,11 @@ function join_alt (tokens: Token[]): void {
 
   for (curr = 0; curr < max; curr++) {
     if (tokens[curr].type === 'text_special') tokens[curr].type = 'text'
+
+    // A nested image keeps its own alt tree. Join that too, or escaped
+    // characters and entities inside it never become text.
+    const children = tokens[curr].children
+    if (children && children.length) join_alt(children)
   }
 
   for (curr = last = 0; curr < max; curr++) {
