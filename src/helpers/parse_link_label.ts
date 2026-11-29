@@ -1,5 +1,42 @@
 import type StateInline from '../rules_inline/state_inline.ts'
 
+// CommonMark limits a link label to 999 Unicode code points.
+const MAX_LABEL_LENGTH = 999
+
+function countCodePoints (str: string): number {
+  let length = str.length
+
+  for (let i = 0; i < str.length - 1; i++) {
+    const high = str.charCodeAt(i)
+    if (high < 0xD800 || high > 0xDBFF) continue
+
+    const low = str.charCodeAt(i + 1)
+    if (low >= 0xDC00 && low <= 0xDFFF) {
+      length--
+      i++
+    }
+  }
+
+  return length
+}
+
+// A reference label may be empty (`[]`, the collapsed form). An unescaped
+// `[`, or more than 999 code points, means these brackets are not a label.
+export function isReferenceLabel (raw: string): boolean {
+  if (raw.length > MAX_LABEL_LENGTH && countCodePoints(raw) > MAX_LABEL_LENGTH) return false
+
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i)
+    if (code === 0x5C /* \ */ && i + 1 < raw.length) {
+      i++
+      continue
+    }
+    if (code === 0x5B /* [ */) return false
+  }
+
+  return true
+}
+
 /** Finds the end of a link or image label (`[label]`). */
 export default function parseLinkLabel (state: StateInline, start: number, disableNested?: boolean): number {
   let level, found, marker, prevPos

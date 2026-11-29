@@ -1,6 +1,7 @@
 // Process [link](<to> "stuff")
 
 import { normalizeReference, isSpace } from '../common/utils.ts'
+import { isReferenceLabel } from '../helpers/parse_link_label.ts'
 import type StateInline from './state_inline.ts'
 
 export default function link (state: StateInline, silent: boolean): boolean {
@@ -36,49 +37,55 @@ export default function link (state: StateInline, silent: boolean): boolean {
       code = state.src.charCodeAt(pos)
       if (!isSpace(code) && code !== 0x0A) { break }
     }
-    if (pos >= max) { return false }
 
-    // [link](  <href>  "title"  )
-    //          ^^^^^^ parsing link destination
-    start = pos
-    res = state.md.helpers.parseLinkDestination(state.src, pos, state.posMax)
-    if (res.ok) {
-      href = state.md.normalizeLink(res.str)
-      if (state.md.validateLink(href)) {
-        pos = res.pos
-      } else {
-        href = ''
-      }
-
+    if (pos < max) {
       // [link](  <href>  "title"  )
-      //                ^^ skipping these spaces
+      //          ^^^^^^ parsing link destination
       start = pos
-      for (; pos < max; pos++) {
-        code = state.src.charCodeAt(pos)
-        if (!isSpace(code) && code !== 0x0A) { break }
-      }
-
-      // [link](  <href>  "title"  )
-      //                  ^^^^^^^ parsing link title
-      res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax)
-      if (pos < max && start !== pos && res.ok) {
-        title = res.str
-        pos = res.pos
+      res = state.md.helpers.parseLinkDestination(state.src, pos, state.posMax)
+      if (res.ok) {
+        href = state.md.normalizeLink(res.str)
+        if (state.md.validateLink(href)) {
+          pos = res.pos
+        } else {
+          href = ''
+        }
 
         // [link](  <href>  "title"  )
-        //                         ^^ skipping these spaces
+        //                ^^ skipping these spaces
+        start = pos
         for (; pos < max; pos++) {
           code = state.src.charCodeAt(pos)
           if (!isSpace(code) && code !== 0x0A) { break }
         }
+
+        // [link](  <href>  "title"  )
+        //                  ^^^^^^^ parsing link title
+        res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax)
+        if (pos < max && start !== pos && res.ok) {
+          title = res.str
+          pos = res.pos
+
+          // [link](  <href>  "title"  )
+          //                         ^^ skipping these spaces
+          for (; pos < max; pos++) {
+            code = state.src.charCodeAt(pos)
+            if (!isSpace(code) && code !== 0x0A) { break }
+          }
+        }
       }
     }
 
-    if (pos >= max || state.src.charCodeAt(pos) !== 0x29/* ) */) {
-      // parsing a valid shortcut link failed, fallback to reference
+    if (pos < max && state.src.charCodeAt(pos) === 0x29/* ) */) {
+      pos++
+    } else {
+      // Not an inline link. The shortcut reference may still match,
+      // and the '(' stays in the text that follows it.
       parseReference = true
+      href = ''
+      title = ''
+      pos = labelEnd + 1
     }
-    pos++
   }
 
   if (parseReference) {
@@ -93,6 +100,11 @@ export default function link (state: StateInline, silent: boolean): boolean {
       if (pos >= 0) {
         label = state.src.slice(start, pos++)
       } else {
+        pos = labelEnd + 1
+      }
+      // Brackets that are not a link label leave the shortcut in place.
+      if (label !== undefined && !isReferenceLabel(label)) {
+        label = undefined
         pos = labelEnd + 1
       }
     } else {
