@@ -15,6 +15,15 @@ function isSchemeChar (code: number): boolean {
     code === 0x2B || code === 0x2D || code === 0x2E
 }
 
+// linkify allows these in a path only when something other than a terminator
+// follows. '*' is a path character, so "example.com/." matches through the
+// period when '*' comes next. Once the trailing asterisks are removed, the
+// punctuation is trailing and should stay outside the link.
+function isTailPunctuation (code: number): boolean {
+  return code === 0x2E/* . */ || code === 0x2C/* , */ ||
+    code === 0x21/* ! */ || code === 0x3F/* ? */ || code === 0x3B/* ; */
+}
+
 export default function linkify (state: StateInline, silent: boolean): boolean {
   if (!state.md.options.linkify) return false
   if (state.linkLevel > 0) return false
@@ -56,6 +65,7 @@ export default function linkify (state: StateInline, silent: boolean): boolean {
     urlEnd--
   }
   if (urlEnd !== url.length) {
+    while (urlEnd > 0 && isTailPunctuation(url.charCodeAt(urlEnd - 1))) urlEnd--
     url = url.slice(0, urlEnd)
   }
 

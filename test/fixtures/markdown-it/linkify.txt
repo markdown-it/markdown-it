@@ -151,3 +151,29 @@ https://www.sell.fi/sites/default/files/elainlaakarilehti/tieteelliset_artikkeli
 .
 <p><a href="https://www.sell.fi/sites/default/files/elainlaakarilehti/tieteelliset_artikkelit/kahkonen_t._et_al.canine_pancreatitis-_review.pdf">https://www.sell.fi/sites/default/files/elainlaakarilehti/tieteelliset_artikkelit/kahkonen_t._et_al.canine_pancreatitis-_review.pdf</a></p>
 .
+
+
+trailing punctuation before emphasis stays outside the link (#1225)
+.
+*https://example.com/.*
+
+*Here - https://example.com/.*
+
+*https://example.com/,*
+
+*https://example.com/!*
+
+*https://example.com/?*
+
+*https://example.com/;*
+
+*https://example.com/foo.bar*
+.
+<p><em><a href="https://example.com/">https://example.com/</a>.</em></p>
+<p><em>Here - <a href="https://example.com/">https://example.com/</a>.</em></p>
+<p><em><a href="https://example.com/">https://example.com/</a>,</em></p>
+<p><em><a href="https://example.com/">https://example.com/</a>!</em></p>
+<p><em><a href="https://example.com/">https://example.com/</a>?</em></p>
+<p><em><a href="https://example.com/">https://example.com/</a>;</em></p>
+<p><em><a href="https://example.com/foo.bar">https://example.com/foo.bar</a></em></p>
+.
