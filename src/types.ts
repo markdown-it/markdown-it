@@ -12,6 +12,8 @@ export interface Reference {
 export interface Env {
   [key: string | symbol]: unknown
   references?: Record<string, Reference>
+  /** Remaining combined length of URLs and titles available for reference expansion. */
+  referenceBudget?: number
 }
 
 /** Delimiter entry used by emphasis-like inline rules. */
