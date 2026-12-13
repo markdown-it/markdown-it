@@ -251,7 +251,7 @@ function isMdAsciiPunct (ch: number) {
 function normalizeReference (str: string) {
   // Trim and collapse whitespace
   //
-  str = str.trim().replace(/\s+/g, ' ')
+  str = asciiTrim(str).replace(/[ \t\n\r]+/g, ' ')
 
   // .toLowerCase().toUpperCase() should get rid of all differences
   // between letter variants.

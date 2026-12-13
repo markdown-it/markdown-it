@@ -923,3 +923,31 @@ No stripping when a code span is all spaces (CommonMark 0.31.2 6.1).
 .
 <p><code>   </code></p>
 .
+
+Only spaces and tabs (not Unicode spaces) end a tag name or follow a tag in
+HTML block start conditions (CommonMark 0.31.2 4.6).
+.
+<pre x>
+
+<div x>
+
+<b> 
+.
+<p>&lt;pre x&gt;</p>
+<p>&lt;div x&gt;</p>
+<p><b> </p>
+.
+
+Unicode spaces are not stripped or collapsed when matching reference labels
+(CommonMark 0.31.2 4.7).
+.
+[foo bar]
+
+[ foo]
+
+[foo bar]: /url
+[foo]: /url
+.
+<p>[foo bar]</p>
+<p>[ foo]</p>
+.
