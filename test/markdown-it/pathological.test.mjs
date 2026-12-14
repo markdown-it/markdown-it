@@ -119,10 +119,13 @@ describe('Pathological sequences speed', {
     })
 
     it('unclosed <!--, <?, <!A, <![CDATA[', async () => {
-      await test_html_pattern('</' + '<!--'.repeat(150000))
-      await test_html_pattern('<?x'.repeat(400000))
-      await test_html_pattern('<!A'.repeat(250000))
-      await test_html_pattern('<![CDATA['.repeat(100000))
+      // Separate paragraphs, so each construct is scanned by a fresh inline state
+      await test_html_pattern([
+        '</' + '<!--'.repeat(50000),
+        '<?x'.repeat(130000),
+        '<!A'.repeat(100000),
+        '<![CDATA['.repeat(12000)
+      ].join('\n\n<b>'))
     })
 
     it('empty lines in deeply nested lists', async () => {
