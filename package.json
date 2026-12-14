@@ -77,7 +77,7 @@
     "dist/"
   ],
   "dependencies": {
-    "argparse": "^3.0.3",
+    "argparse": "^3.0.4",
     "entities": "^8.1.0",
     "linkify-it": "^6.1.2",
     "mdurl": "^2.1.0",
