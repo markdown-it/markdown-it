@@ -27,7 +27,7 @@ class Token {
   /**
    * Source map info. Format: `[ line_begin, line_end ]`
    */
-  map: [number, number] | null = null
+  declare map: [number, number] | null
 
   /**
    * Level change (number in {-1, 0, 1} set), where:
@@ -41,23 +41,23 @@ class Token {
   /**
    * nesting level, the same as `state.level`
    */
-  level = 0
+  declare level: number
 
   /**
    * An array of child nodes (inline and img tokens)
    */
-  children: Token[] | null = null
+  declare children: Token[] | null
 
   /**
    * In a case of self-closing tag (code, html, fence, etc.),
    * it has contents of this tag.
    */
-  content = ''
+  declare content: string
 
   /**
    * '*' or '_' for emphasis, fence string for fence, etc.
    */
-  markup = ''
+  declare markup: string
 
   /**
    * Additional information:
@@ -66,7 +66,7 @@ class Token {
    * - The value "auto" for autolink "link_open" and "link_close" tokens
    * - The string value of the item marker for ordered-list "list_item_open" tokens
    */
-  info = ''
+  declare info: string
 
   /** A place for plugins to store an arbitrary data */
   declare meta: Record<string, unknown> | null
@@ -75,22 +75,29 @@ class Token {
    * True for block-level tokens, false for inline tokens.
    * Used in renderer to calculate line breaks
    */
-  block = false
+  declare block: boolean
 
   /**
    * If it's true, ignore this element when rendering. Used for tight lists
    * to hide paragraphs.
    */
-  hidden = false
+  declare hidden: boolean
 
   constructor (type: string, tag: string, nesting: TokenNesting) {
+    // Init fields in constructor, because class fields are transpiled to slow
+    // defineProperty calls
+    this.map = null
+    this.level = 0
+    this.children = null
+    this.content = ''
+    this.markup = ''
+    this.info = ''
+    this.block = false
+    this.hidden = false
     this.type = type
     this.tag = tag
-
     this.attrs = null
-
     this.nesting = nesting
-
     this.meta = null
   }
 
