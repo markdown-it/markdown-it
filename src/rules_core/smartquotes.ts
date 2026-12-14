@@ -1,7 +1,7 @@
 // Convert straight quotation marks to typographic ones
 //
 
-import { isWhiteSpace, isPunctCharCode, isMdAsciiPunct } from '../common/utils.ts'
+import { isWhiteSpace, isPunctCharCode } from '../common/utils.ts'
 import type Token from '../token.ts'
 import type StateCore from './state_core.ts'
 
@@ -143,8 +143,8 @@ function process_inlines (tokens: Token[], state: StateCore) {
         }
       }
 
-      const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctCharCode(lastChar)
-      const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctCharCode(nextChar)
+      const isLastPunctChar = isPunctCharCode(lastChar)
+      const isNextPunctChar = isPunctCharCode(nextChar)
 
       const isLastWhiteSpace = isWhiteSpace(lastChar)
       const isNextWhiteSpace = isWhiteSpace(nextChar)

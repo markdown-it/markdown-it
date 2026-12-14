@@ -1,5 +1,5 @@
 import Token from '../token.ts'
-import { isWhiteSpace, isPunctCharCode, isMdAsciiPunct } from '../common/utils.ts'
+import { isWhiteSpace, isPunctCharCode } from '../common/utils.ts'
 import type MarkdownIt from '../markdownit.ts'
 import type { Delimiter, Env } from '../types.ts'
 
@@ -160,8 +160,8 @@ class StateInline {
       nextChar = 0xFFFD
     }
 
-    const isLastPunctChar = isMdAsciiPunct(lastChar) || isPunctCharCode(lastChar)
-    const isNextPunctChar = isMdAsciiPunct(nextChar) || isPunctCharCode(nextChar)
+    const isLastPunctChar = isPunctCharCode(lastChar)
+    const isNextPunctChar = isPunctCharCode(nextChar)
 
     const isLastWhiteSpace = isWhiteSpace(lastChar)
     const isNextWhiteSpace = isWhiteSpace(nextChar)
