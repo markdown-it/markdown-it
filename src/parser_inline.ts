@@ -180,6 +180,9 @@ class ParserInline {
    * Process input string and push inline tokens into `outTokens`
    */
   parse (str: string, md: MarkdownIt, env: Env, outTokens: Token[]): void {
+    // Nothing to tokenize, e.g. autocompleted table cells
+    if (!str) { return }
+
     const state = new this.State(str, md, env, outTokens)
 
     this.tokenize(state)
