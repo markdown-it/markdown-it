@@ -113,7 +113,7 @@ const dtsBundle = await rolldown({
   external: Object.keys(pkg.dependencies),
   checks: { pluginTimings: false },
   plugins: dts({
-    emitDtsOnly: true,
+    dtsOnly: true,
     generator: 'tsc'
   })
 })
