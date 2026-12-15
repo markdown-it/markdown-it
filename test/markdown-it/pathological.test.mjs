@@ -187,6 +187,10 @@ describe('Pathological sequences speed', {
       await test_pattern('[a]: /u "' + 'x\n'.repeat(300000) + '"')
     })
 
+    it('html tag attributes separated by unicode spaces', async () => {
+      await test_pattern('<b' + ' a=x y'.repeat(50) + '=', { html: true })
+    })
+
     it('reference with multiline label', async () => {
       await test_pattern('[' + 'a\n'.repeat(300000))
     })
