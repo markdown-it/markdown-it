@@ -210,6 +210,32 @@ describe('Misc', function () {
     assert.deepEqual(Object.keys(env.references), ['A'.repeat(999)])
   })
 
+  it('Should share the reference budget across links, images and paragraphs', function () {
+    const md = markdownit()
+    // Each [a] costs 49999 characters, leaving room for exactly one [b].
+    const title = 'x'.repeat(49997)
+    const src = `[a]: /a "${title}"\n[b]: /b\n\n[![a]][a]\n\n[a] ![a] [b] [b]`
+
+    assert.strictEqual(md.render(src).replaceAll(title, '...'),
+      '<p><a href="/a" title="..."><img src="/a" alt="a" title="..."></a></p>\n' +
+      '<p>[a] ![a] <a href="/b">b</a> [b]</p>\n')
+  })
+
+  it('Should initialize the reference budget once per core parse', function () {
+    const md = markdownit()
+    const env = { references: { A: { href: '/a' } } }
+    const tokens = []
+
+    md.inline.parse('[a]', md, env, tokens)
+    assert.strictEqual(tokens[0].type, 'link_open')
+    assert.strictEqual(env.referenceBudget, undefined)
+
+    md.parseInline('[a]'.padEnd(120000, 'x'), env)
+    assert.strictEqual(env.referenceBudget, 119998)
+    md.parseInline('[a]', env)
+    assert.strictEqual(env.referenceBudget, 99998)
+  })
+
   it('Should require whitespace before reference title continued on next line', function () {
     const md = markdownit()
 
