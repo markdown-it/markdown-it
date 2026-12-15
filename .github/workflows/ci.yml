@@ -27,11 +27,3 @@ jobs:
 
     - name: Test
       run: npm test
-
-    - name: Coverage
-      run: npm run coverage
-
-    - name: Upload coverage report to coveralls.io
-      uses: coverallsapp/github-action@v2
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
