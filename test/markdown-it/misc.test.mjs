@@ -245,6 +245,18 @@ describe('Misc', function () {
       '<p><a href="url" title="open\nclose">ref</a></p>\n')
   })
 
+  it('Should share the budget for autocompleted cells across tables', function () {
+    const md = markdownit()
+    const src = 'a|b\n-|-\nx\n\na|b\n-|-\ny|z|extra\nw'
+    const tokens = []
+
+    md.block.parse(src, md, { tableCellBudget: 1 }, tokens)
+
+    // The first table uses the last cell. The extra column cannot replenish it.
+    const tables = tokens.filter(t => t.type === 'table_open')
+    assert.deepEqual(tables.map(t => t.map), [[0, 3], [4, 7]])
+  })
+
   it('Should replace NULL characters', function () {
     const md = markdownit()
 
