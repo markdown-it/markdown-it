@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.1.0] - 2026-12-15
+
+### Changed
+- Moved `Token` field initialization into the constructor to speed up token
+  creation, #1227. Most users won't need to change their code.
+- Skip inline parsing for empty strings.
+- Optimized input normalization and ASCII punctuation checks, #1231.
+
+### Fixed
+- Follow CommonMark whitespace rules when detecting HTML blocks and matching
+  reference labels.
+
+### Security
+- Fixed exponential backtracking when parsing HTML tags.
+- Limited the total length of URLs and titles expanded from link and image
+  references to prevent quadratic output growth.
+- Limited autocompleted table cells to 100,000 per document, #1244.
+- Updated `linkify-it` to 6.1.2 to fix denial of service issues in URL matching.
+
+
 ## [15.0.3] - 2026-10-16
 
 ### Changed
@@ -765,6 +785,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renamed presets folder (configs -> presets).
 
 
+[15.1.0]: https://github.com/markdown-it/markdown-it/compare/15.0.3...15.1.0
 [15.0.3]: https://github.com/markdown-it/markdown-it/compare/15.0.2...15.0.3
 [15.0.2]: https://github.com/markdown-it/markdown-it/compare/15.0.1...15.0.2
 [15.0.1]: https://github.com/markdown-it/markdown-it/compare/15.0.0...15.0.1
