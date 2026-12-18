@@ -16,7 +16,7 @@ const attribute = `(?:${ws}+${attr_name}(?:${ws}*=${ws}*${attr_value})?)`
 const open_tag = `<[A-Za-z][A-Za-z0-9\\-]*${attribute}*${ws}*\\/?>`
 
 const close_tag = `<\\/[A-Za-z][A-Za-z0-9\\-]*${ws}*>`
-const comment = '<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->'
+const comment = '<!---?>|<!--[\s\S]*?-->'
 const processing = '<[?][\\s\\S]*?[?]>'
 const declaration = '<![A-Za-z][^>]*>'
 const cdata = '<!\\[CDATA\\[[\\s\\S]*?\\]\\]>'
