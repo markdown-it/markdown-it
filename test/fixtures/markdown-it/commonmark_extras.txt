@@ -951,3 +951,18 @@ Unicode spaces are not stripped or collapsed when matching reference labels
 <p>[foo bar]</p>
 <p>[ foo]</p>
 .
+
+
+Inline HTML comment whose text ends with a dash (CommonMark 0.31.2 6.6).
+.
+a <!-- x ---> b
+.
+<p>a <!-- x ---> b</p>
+.
+
+Inline HTML comment whose text ends with multiple dashes, and one containing `--` before a trailing dash.
+.
+a <!-- x----> b <!-- x -- y ---> c
+.
+<p>a <!-- x----> b <!-- x -- y ---> c</p>
+.
