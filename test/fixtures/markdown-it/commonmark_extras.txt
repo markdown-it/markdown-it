@@ -358,6 +358,22 @@ a <?
 .
 
 
+An unclosed processing instruction must not hide a later HTML comment, #1245.
+.
+a <? b <!-- c --> d
+.
+<p>a &lt;? b <!-- c --> d</p>
+.
+
+
+Link label lookahead must not hide a comment preceding an unclosed one, #1245.
+.
+[<!-- ok --> <!-- open](url)
+.
+<p><a href="url"><!-- ok --> &lt;!-- open</a></p>
+.
+
+
 Allow meta tag in an inline context, commonmark/commonmark-spec#527.
 .
 City:

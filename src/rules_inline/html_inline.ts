@@ -18,39 +18,43 @@ function isLetter (ch: number) {
 
 // Comment, processing instruction, declaration or CDATA: fixed opener,
 // then everything up to the first terminator. Returns end position or -1.
+// On a miss, cache the last occurrence of that terminator in the prefix.
+// Link label lookahead can rewind the parser to an earlier opener.
 function scanSpecial (state: StateInline, pos: number): number {
   const src = state.src
-  let start: number
-  let terminator: string
 
   if (src.startsWith('<!--', pos)) {
-    if (src.startsWith('>', pos + 4)) { return pos + 5 }
-    if (src.startsWith('->', pos + 4)) { return pos + 6 }
-    start = pos + 4
-    terminator = '-->'
+    const start = pos + 4
+    if (src.startsWith('>', start)) { return start + 1 }
+    if (src.startsWith('->', start)) { return start + 2 }
+    if (start > state.htmlCommentEnd) { return -1 }
+
+    const end = src.indexOf('-->', start)
+    if (end >= 0) { return end + 3 }
+    state.htmlCommentEnd = src.lastIndexOf('-->', start - 1)
   } else if (src.startsWith('<![CDATA[', pos)) {
-    start = pos + 9
-    terminator = ']]>'
+    const start = pos + 9
+    if (start > state.htmlCdataEnd) { return -1 }
+
+    const end = src.indexOf(']]>', start)
+    if (end >= 0) { return end + 3 }
+    state.htmlCdataEnd = src.lastIndexOf(']]>', start - 1)
   } else if (src.charCodeAt(pos + 1) === 0x3F/* ? */) {
-    start = pos + 2
-    terminator = '?>'
+    const start = pos + 2
+    if (start > state.htmlPiEnd) { return -1 }
+
+    const end = src.indexOf('?>', start)
+    if (end >= 0) { return end + 2 }
+    state.htmlPiEnd = src.lastIndexOf('?>', start - 1)
   } else if (isLetter(src.charCodeAt(pos + 2))) {
-    start = pos + 3
-    terminator = '>'
-  } else {
-    return -1
-  }
+    const start = pos + 3
+    if (start > state.htmlDeclarationEnd) { return -1 }
 
-  if (state.skipHtmlSpecial) { return -1 }
-
-  const end = src.indexOf(terminator, start)
-  if (end < 0) {
-    // One flag for all constructs to keep code simple. Valid constructs after
-    // an unclosed one in the same paragraph become text, that's acceptable.
-    state.skipHtmlSpecial = true
-    return -1
+    const end = src.indexOf('>', start)
+    if (end >= 0) { return end + 1 }
+    state.htmlDeclarationEnd = src.lastIndexOf('>', start - 1)
   }
-  return end + terminator.length
+  return -1
 }
 
 export default function html_inline (state: StateInline, silent: boolean): boolean {
