@@ -28,6 +28,9 @@ jobs:
     - name: Test
       run: npm test
 
+    - name: Build docs and demo
+      run: npm run doc && npm run demo
+
     - name: Coverage
       run: npm run coverage
 
