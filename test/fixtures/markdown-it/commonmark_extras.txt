@@ -967,3 +967,49 @@ Unicode spaces are not stripped or collapsed when matching reference labels
 <p>[foo bar]</p>
 <p>[ foo]</p>
 .
+
+Lines after a link reference definition are treated as paragraph continuation
+when the definition is at the start of a paragraph (#1228).
+.
+[q]: /r
+    code
+.
+<p>code</p>
+.
+
+Lazy continuation after a link reference definition inside a list item (#1228).
+.
+1. [q]: /r
+foo
+.
+<ol>
+<li>foo</li>
+</ol>
+.
+
+Empty list item does not interrupt paragraph continuation after a reference definition (#1228).
+.
+[t]:[foo
+* 
+bar
+.
+<p>*
+bar</p>
+.
+
+Multiple consecutive reference definitions followed by indented line (#1228).
+.
+[a]: /1
+[b]: /2
+    code
+.
+<p>code</p>
+.
+
+Interrupting block after a link reference definition still starts normally (#1228).
+.
+[q]: /r
+# heading
+.
+<h1>heading</h1>
+.
