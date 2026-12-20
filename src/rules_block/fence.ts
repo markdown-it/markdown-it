@@ -3,6 +3,8 @@
 import type StateBlock from './state_block.ts'
 
 export default function fence (state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
+  if (state.afterReference && !silent) { return false }
+
   let pos = state.bMarks[startLine] + state.tShift[startLine]
   let max = state.eMarks[startLine]
 

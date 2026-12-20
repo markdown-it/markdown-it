@@ -46,6 +46,8 @@ function escapedSplit (str: string) {
 }
 
 export default function table (state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
+  if (state.afterReference && !silent) { return false }
+
   // should have at least two lines
   if (startLine + 2 > endLine) { return false }
 

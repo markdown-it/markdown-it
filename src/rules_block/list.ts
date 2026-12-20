@@ -89,6 +89,8 @@ function markTightParagraphs (state: StateBlock, idx: number) {
 }
 
 export default function list (state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
+  if (state.afterReference && !silent) { return false }
+
   let max, pos, start, token
   let nextLine = startLine
   let tight = true
@@ -110,9 +112,8 @@ export default function list (state: StateBlock, startLine: number, endLine: num
 
   let isTerminatingParagraph = false
 
-  // limit conditions when list can interrupt
-  // a paragraph (validation mode only)
-  if (silent && state.parentType === 'paragraph') {
+  // Lists can interrupt reference definitions under the same conditions as paragraphs.
+  if (silent && (state.parentType === 'paragraph' || state.parentType === 'reference')) {
     // Next list item should still terminate previous list item;
     //
     // This code can fail if plugins use blkIndent as well as lists,

@@ -2,7 +2,9 @@
 
 import type StateBlock from './state_block.ts'
 
-export default function code (state: StateBlock, startLine: number, endLine: number/*, silent */): boolean {
+export default function code (state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
+  if (state.afterReference && !silent) { return false }
+
   if (state.sCount[startLine] - state.blkIndent < 4) { return false }
 
   let nextLine = startLine + 1

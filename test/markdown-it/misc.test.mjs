@@ -283,6 +283,14 @@ describe('Misc', function () {
       '<p><a href="url" title="open\nclose">ref</a></p>\n')
   })
 
+  it('Should allow disabling references and setext headings independently', function () {
+    const md = markdownit()
+    assert.strictEqual(md.disable('reference').render('[r]: /u\n---'), '<h2>[r]: /u</h2>\n')
+
+    md.enable('reference').disable('lheading')
+    assert.strictEqual(md.render('[r]:\n===\n\n[r]'), '<p><a href="===">r</a></p>\n')
+  })
+
   it('Should share the budget for autocompleted cells across tables', function () {
     const md = markdownit()
     const src = 'a|b\n-|-\nx\n\na|b\n-|-\ny|z|extra\nw'

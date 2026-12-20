@@ -529,8 +529,98 @@ test
 > [foo]: bar
 [foo]
 .
-<blockquote></blockquote>
+<blockquote>
 <p><a href="bar">foo</a></p>
+</blockquote>
+.
+
+Issue #1213. A reference definition leaves the paragraph open.
+.
+[r]: /u
+    indented
+
+[s]: /v
+
+    code
+.
+<p>indented</p>
+<pre><code>code
+</code></pre>
+.
+.
+[r]: /u "a
++
+b"
+
+[r]
+.
+<p><a href="/u" title="a
++
+b">r</a></p>
+.
+.
+> [r]: /u
+    # head
+# outside
+.
+<blockquote>
+<p># head</p>
+</blockquote>
+<h1>outside</h1>
+.
+.
+> [r]: /u
+> 2. x
+2. y
+.
+<blockquote>
+<p>2. x</p>
+</blockquote>
+<ol start="2">
+<li>y</li>
+</ol>
+.
+.
+- [r]: /u
+lazy
+- next
+.
+<ul>
+<li>lazy</li>
+<li>next</li>
+</ul>
+.
+
+Issue #1213. Setext headings and reference definitions.
+.
+[r]: /u
+    [s]: /v
+    text
+===
+
+[r] [s]
+.
+<h1>text</h1>
+<p><a href="/u">r</a> <a href="/v">s</a></p>
+.
+.
+[r]:
+===
+.
+<h1>[r]:</h1>
+.
+.
+[r]: /u
+---
+.
+<hr>
+.
+.
+[r]: /u
+===
+---
+.
+<h2>===</h2>
 .
 
 Coverage. Tabs in blockquotes.

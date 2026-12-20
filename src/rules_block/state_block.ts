@@ -37,6 +37,13 @@ class StateBlock {
   tight = false // loose/tight mode for lists
   listIndent = -1 // indent of the current list block (-1 if there isn't any)
 
+  // The current line may continue a paragraph after a link reference definition.
+  // Built-in rules use this flag to match the CommonMark spec in edge cases
+  // such as lazy continuation lines in blockquotes. Most plugins can ignore it.
+  // To leave continuation lines to the paragraph, a block rule can return false
+  // when state.afterReference && !silent.
+  afterReference = false
+
   // can be 'blockquote', 'list', 'root', 'paragraph' or 'reference'
   // used in lists to determine if they interrupt a paragraph
   parentType = 'root'
