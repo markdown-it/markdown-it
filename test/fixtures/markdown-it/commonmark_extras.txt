@@ -744,6 +744,40 @@ Coverage. Various tags not interrupting blockquotes because of indentation:
 </blockquote>
 .
 
+Issue #1229. Blockquote markers allow up to three spaces of indentation on continuation lines.
+.
+> foo
+   > bar
+    > baz
+.
+<blockquote>
+<p>foo
+bar
+&gt; baz</p>
+</blockquote>
+.
+.
+>     foo
+    > bar
+.
+<blockquote>
+<pre><code>foo
+</code></pre>
+</blockquote>
+<pre><code>&gt; bar
+</code></pre>
+.
+.
+>> [r]: /u
+    >> bar
+.
+<blockquote>
+<blockquote>
+<p>&gt;&gt; bar</p>
+</blockquote>
+</blockquote>
+.
+
 Coverage, entities with code > 10FFFF. Made this way for compatibility with commonmark.js.
 .
 &#x110000;
