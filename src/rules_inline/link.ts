@@ -26,9 +26,6 @@ export default function link (state: StateInline, silent: boolean): boolean {
     // Inline link
     //
 
-    // might have found a valid shortcut link, disable reference parsing
-    parseReference = false
-
     // [link](  <href>  "title"  )
     //        ^^ skipping these spaces
     pos++
@@ -36,7 +33,6 @@ export default function link (state: StateInline, silent: boolean): boolean {
       code = state.src.charCodeAt(pos)
       if (!isSpace(code) && code !== 0x0A) { break }
     }
-    if (pos >= max) { return false }
 
     // [link](  <href>  "title"  )
     //          ^^^^^^ parsing link destination
@@ -74,11 +70,13 @@ export default function link (state: StateInline, silent: boolean): boolean {
       }
     }
 
-    if (pos >= max || state.src.charCodeAt(pos) !== 0x29/* ) */) {
-      // parsing a valid shortcut link failed, fallback to reference
-      parseReference = true
+    if (pos < max && state.src.charCodeAt(pos) === 0x29/* ) */) {
+      pos++
+      parseReference = false
+    } else {
+      // Retry as a reference without consuming anything after the label.
+      pos = labelEnd + 1
     }
-    pos++
   }
 
   if (parseReference) {
@@ -95,8 +93,6 @@ export default function link (state: StateInline, silent: boolean): boolean {
       } else {
         pos = labelEnd + 1
       }
-    } else {
-      pos = labelEnd + 1
     }
 
     // covers label === '' and label === undefined

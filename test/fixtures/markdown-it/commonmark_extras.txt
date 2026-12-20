@@ -1057,3 +1057,28 @@ Unicode spaces are not stripped or collapsed when matching reference labels
 <p>[foo bar]</p>
 <p>[ foo]</p>
 .
+
+An opening parenthesis at the end of a paragraph allows shortcut references, #1226.
+.
+[foo](
+
+![foo](
+
+[foo]: /url
+.
+<p><a href="/url">foo</a>(</p>
+<p><img src="/url" alt="foo">(</p>
+.
+
+After a failed inline parse, a later label belongs to a separate reference, #1226.
+.
+[foo](<[bar]
+
+![foo](<[bar]
+
+[foo]: /url1
+[bar]: /url2
+.
+<p><a href="/url1">foo</a>(&lt;<a href="/url2">bar</a></p>
+<p><img src="/url1" alt="foo">(&lt;<a href="/url2">bar</a></p>
+.
