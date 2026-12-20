@@ -1106,3 +1106,15 @@ A trailing backslash in a reference destination preserves the title on the next 
 .
 <p><a href="/url%5C" title="title">foo</a></p>
 .
+
+Nested brackets in the second label allow a shortcut reference, #1226.
+.
+[foo][bar [baz]]
+
+![foo][bar [baz]]
+
+[foo]: /url
+.
+<p><a href="/url">foo</a>[bar [baz]]</p>
+<p><img src="/url" alt="foo">[bar [baz]]</p>
+.

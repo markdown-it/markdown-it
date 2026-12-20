@@ -88,12 +88,23 @@ export default function image (state: StateInline, silent: boolean): boolean {
     if (typeof state.env.references === 'undefined') { return false }
 
     if (pos < max && state.src.charCodeAt(pos) === 0x5B/* [ */) {
-      start = pos + 1
-      pos = state.md.helpers.parseLinkLabel(state, pos)
-      if (pos >= 0) {
-        label = state.src.slice(start, pos++)
-      } else {
-        pos = labelEnd + 1
+      // Scan up to 999 Unicode code points plus the closing bracket.
+      let end = pos + 1
+      let escaped = false
+      for (let length = 0; end < max && length <= 999; length++) {
+        code = state.src.charCodeAt(end)
+        if (!escaped && code === 0x5B /* [ */) { break }
+        if (!escaped && code === 0x5D /* ] */) {
+          label = state.src.slice(pos + 1, end)
+          pos = end + 1
+          break
+        }
+        escaped = !escaped && code === 0x5C /* \ */
+        end++
+        if (code >= 0xD800 && code <= 0xDBFF && end < max) {
+          const low = state.src.charCodeAt(end)
+          if (low >= 0xDC00 && low <= 0xDFFF) { end++ }
+        }
       }
     }
 
