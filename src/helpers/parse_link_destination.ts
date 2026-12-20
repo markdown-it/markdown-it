@@ -1,4 +1,4 @@
-import { unescapeAll } from '../common/utils.ts'
+import { isMdAsciiPunct, unescapeAll } from '../common/utils.ts'
 
 /** Parses the destination in `[label](destination "title")`. */
 export default function parseLinkDestination (str: string, start: number, max: number) {
@@ -23,7 +23,7 @@ export default function parseLinkDestination (str: string, start: number, max: n
         result.ok = true
         return result
       }
-      if (code === 0x5C /* \ */ && pos + 1 < max) {
+      if (code === 0x5C /* \ */ && pos + 1 < max && isMdAsciiPunct(str.charCodeAt(pos + 1))) {
         pos += 2
         continue
       }
@@ -46,8 +46,7 @@ export default function parseLinkDestination (str: string, start: number, max: n
     // ascii control characters
     if (code < 0x20 || code === 0x7F) { break }
 
-    if (code === 0x5C /* \ */ && pos + 1 < max) {
-      if (str.charCodeAt(pos + 1) === 0x20) { pos++; continue }
+    if (code === 0x5C /* \ */ && pos + 1 < max && isMdAsciiPunct(str.charCodeAt(pos + 1))) {
       pos += 2
       continue
     }

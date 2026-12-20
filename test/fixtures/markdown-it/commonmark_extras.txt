@@ -1082,3 +1082,27 @@ After a failed inline parse, a later label belongs to a separate reference, #122
 <p><a href="/url1">foo</a>(&lt;<a href="/url2">bar</a></p>
 <p><img src="/url1" alt="foo">(&lt;<a href="/url2">bar</a></p>
 .
+
+A backslash cannot escape a line ending in either form of link destination, #1226.
+.
+[foo](\
+bar)
+
+![foo](<a\
+bar>)
+.
+<p>[foo](<br>
+bar)</p>
+<p>![foo](&lt;a<br>
+bar&gt;)</p>
+.
+
+A trailing backslash in a reference destination preserves the title on the next line, #1226.
+.
+[foo]: /url\
+  "title"
+
+[foo]
+.
+<p><a href="/url%5C" title="title">foo</a></p>
+.
