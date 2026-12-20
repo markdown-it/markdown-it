@@ -61,14 +61,23 @@ class ParserBlock {
     const maxNesting = state.md.options.maxNesting
     let line = startLine
     let hasEmptyLines = false
+    let afterReference = false
 
     while (line < endLine) {
-      state.line = line = state.skipEmptyLines(line)
+      const skippedLine = state.skipEmptyLines(line)
+      if (skippedLine > line) {
+        afterReference = false
+      }
+      state.line = line = skippedLine
       if (line >= endLine) { break }
 
       // Termination condition for nested calls.
       // Nested calls currently used for blockquotes & lists
-      if (state.sCount[line] < state.blkIndent) { break }
+      if (state.sCount[line] < state.blkIndent) {
+        if (!afterReference || state.sCount[line] < 0 || this._isParagraphTerminated(state, line, endLine)) {
+          break
+        }
+      }
 
       // If nesting level exceeded - skip tail to the end. That's not ordinary
       // situation and we should not care about content.
@@ -86,18 +95,25 @@ class ParserBlock {
       const prevLine = state.line
       let ok = false
 
-      for (let i = 0; i < len; i++) {
-        ok = rules[i](state, line, endLine, false)
-        if (ok) {
-          if (prevLine >= state.line) {
-            throw new Error("block rule didn't increment state.line")
+      if (afterReference) {
+        ok = this._tokenizeAfterReference(state, line, endLine, rules)
+      } else {
+        for (let i = 0; i < len; i++) {
+          ok = rules[i](state, line, endLine, false)
+          if (ok) {
+            if (prevLine >= state.line) {
+              throw new Error("block rule didn't increment state.line")
+            }
+            break
           }
-          break
         }
       }
 
       // this can only happen if user disables paragraph rule
       if (!ok) throw new Error('none of the block rules matched')
+
+      const lastToken = state.tokens[state.tokens.length - 1]
+      afterReference = lastToken?.type === 'reference_definition'
 
       // set state.tight if we had an empty line before current tag
       // i.e. latest empty line should not count
@@ -106,16 +122,80 @@ class ParserBlock {
       // paragraph might "eat" one newline after it in nested lists
       if (state.isEmpty(state.line - 1)) {
         hasEmptyLines = true
+        afterReference = false
       }
 
       line = state.line
 
       if (line < endLine && state.isEmpty(line)) {
         hasEmptyLines = true
+        afterReference = false
         line++
         state.line = line
       }
     }
+  }
+
+  private _isParagraphTerminated (state: StateBlock, line: number, endLine: number): boolean {
+    const terminatorRules = this.ruler.getRules('paragraph')
+    const oldParentType = state.parentType
+    state.parentType = 'paragraph'
+    let terminate = false
+    for (let i = 0, l = terminatorRules.length; i < l; i++) {
+      if (terminatorRules[i](state, line, endLine, true)) {
+        terminate = true
+        break
+      }
+    }
+    state.parentType = oldParentType
+    return terminate
+  }
+
+  private _tokenizeAfterReference (
+    state: StateBlock,
+    line: number,
+    endLine: number,
+    rules: Array<(state: StateBlock, startLine: number, endLine: number, silent: boolean) => boolean>
+  ): boolean {
+    const canContinueAsBlock = state.sCount[line] >= state.blkIndent &&
+      state.sCount[line] - state.blkIndent <= 3
+
+    if (canContinueAsBlock) {
+      if (rules.includes(r_reference) && r_reference(state, line, endLine, false)) {
+        if (line >= state.line) {
+          throw new Error("block rule didn't increment state.line")
+        }
+        return true
+      }
+
+      if (this._isParagraphTerminated(state, line, endLine)) {
+        for (let i = 0, l = rules.length; i < l; i++) {
+          if (rules[i](state, line, endLine, false)) {
+            if (line >= state.line) {
+              throw new Error("block rule didn't increment state.line")
+            }
+            return true
+          }
+        }
+        return false
+      }
+
+      if (rules.includes(r_lheading) && r_lheading(state, line, endLine)) {
+        if (line >= state.line) {
+          throw new Error("block rule didn't increment state.line")
+        }
+        return true
+      }
+    }
+
+    if (rules.includes(r_paragraph) && r_paragraph(state, line, endLine)) {
+      if (line >= state.line) {
+        throw new Error("block rule didn't increment state.line")
+      }
+      return true
+    }
+
+    return false
   }
 
   /**
