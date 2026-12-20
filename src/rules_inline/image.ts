@@ -5,25 +5,31 @@ import type Token from '../token.ts'
 import type StateInline from './state_inline.ts'
 
 export default function image (state: StateInline, silent: boolean): boolean {
-  let code, content, label, pos, ref, res, title, start
+  let code, label, res, ref
   let href = ''
-  const oldPos = state.pos
-  const max = state.posMax
+  let title = ''
+  let start = state.pos
+  let parseReference = true
 
   if (state.src.charCodeAt(state.pos) !== 0x21/* ! */) { return false }
   if (state.src.charCodeAt(state.pos + 1) !== 0x5B/* [ */) { return false }
 
+  const oldPos = state.pos
+  const max = state.posMax
   const labelStart = state.pos + 2
   const labelEnd = state.md.helpers.parseLinkLabel(state, state.pos + 1, false)
 
   // parser failed to find ']', so it's not a valid link
   if (labelEnd < 0) { return false }
 
-  pos = labelEnd + 1
+  let pos = labelEnd + 1
   if (pos < max && state.src.charCodeAt(pos) === 0x28/* ( */) {
     //
     // Inline link
     //
+
+    // might have found a valid shortcut link, disable reference parsing
+    parseReference = false
 
     // [link](  <href>  "title"  )
     //        ^^ skipping these spaces
@@ -45,39 +51,39 @@ export default function image (state: StateInline, silent: boolean): boolean {
       } else {
         href = ''
       }
-    }
-
-    // [link](  <href>  "title"  )
-    //                ^^ skipping these spaces
-    start = pos
-    for (; pos < max; pos++) {
-      code = state.src.charCodeAt(pos)
-      if (!isSpace(code) && code !== 0x0A) { break }
-    }
-
-    // [link](  <href>  "title"  )
-    //                  ^^^^^^^ parsing link title
-    res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax)
-    if (pos < max && start !== pos && res.ok) {
-      title = res.str
-      pos = res.pos
 
       // [link](  <href>  "title"  )
-      //                         ^^ skipping these spaces
+      //                ^^ skipping these spaces
+      start = pos
       for (; pos < max; pos++) {
         code = state.src.charCodeAt(pos)
         if (!isSpace(code) && code !== 0x0A) { break }
       }
-    } else {
-      title = ''
+
+      // [link](  <href>  "title"  )
+      //                  ^^^^^^^ parsing link title
+      res = state.md.helpers.parseLinkTitle(state.src, pos, state.posMax)
+      if (pos < max && start !== pos && res.ok) {
+        title = res.str
+        pos = res.pos
+
+        // [link](  <href>  "title"  )
+        //                         ^^ skipping these spaces
+        for (; pos < max; pos++) {
+          code = state.src.charCodeAt(pos)
+          if (!isSpace(code) && code !== 0x0A) { break }
+        }
+      }
     }
 
     if (pos >= max || state.src.charCodeAt(pos) !== 0x29/* ) */) {
-      state.pos = oldPos
-      return false
+      // parsing a valid shortcut link failed, fallback to reference
+      parseReference = true
     }
     pos++
-  } else {
+  }
+
+  if (parseReference) {
     //
     // Link reference
     //
@@ -123,7 +129,7 @@ export default function image (state: StateInline, silent: boolean): boolean {
   // so all that's left to do is to call tokenizer.
   //
   if (!silent) {
-    content = state.src.slice(labelStart, labelEnd)
+    const content = state.src.slice(labelStart, labelEnd)
 
     const tokens: Token[] = []
     state.md.inline.parse(
