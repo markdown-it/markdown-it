@@ -33,6 +33,10 @@ class StateInline {
   // optimization of pairs parse (emphasis, strikes).
   cache: Record<number, number> = {}
 
+  // Opening bracket => closing bracket, or -1. Only images allow nested links.
+  linkLabelEnds?: Record<number, number>
+  imageLabelEnds?: Record<number, number>
+
   // backtick run length => position of its last run, built lazily on first use
   backticks: Record<number, number> = {}
   backticksScanned = false

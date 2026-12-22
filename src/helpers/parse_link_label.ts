@@ -2,45 +2,47 @@ import type StateInline from '../rules_inline/state_inline.ts'
 
 /** Finds the end of a link or image label (`[label]`). */
 export default function parseLinkLabel (state: StateInline, start: number, disableNested?: boolean): number {
-  let level, found, marker, prevPos
-
+  const cache = disableNested
+    ? (state.linkLabelEnds ??= {})
+    : (state.imageLabelEnds ??= {})
   const max = state.posMax
-  const oldPos = state.pos
+  const cached = cache[start]
+  if (cached !== undefined) return cached < max ? cached : -1
 
+  const oldPos = state.pos
+  let labelEnd = -1
+  let level = 1
   state.pos = start + 1
-  level = 1
 
   while (state.pos < max) {
-    marker = state.src.charCodeAt(state.pos)
+    const marker = state.src.charCodeAt(state.pos)
     if (marker === 0x5D /* ] */) {
       level--
       if (level === 0) {
-        found = true
+        labelEnd = state.pos
         break
       }
     }
 
-    prevPos = state.pos
+    const prevPos = state.pos
     state.md.inline.skipToken(state)
-    if (marker === 0x5B /* [ */) {
-      if (prevPos === state.pos - 1) {
-        // increase level if we find text `[`, which is not a part of any token
-        level++
-      } else if (disableNested) {
-        state.pos = oldPos
-        return -1
-      }
+    if (marker !== 0x5B /* [ */) continue
+
+    if (state.pos !== prevPos + 1) {
+      if (disableNested) break
+      continue
     }
+
+    // Even for a literal '[', skipToken may have found the matching ']'.
+    // Images can reuse a link's match, but a nested link only rules out another link.
+    if (cache[prevPos] === -1) break
+    const end = cache[prevPos] ?? state.linkLabelEnds?.[prevPos]
+    if (end !== undefined && end >= 0) state.pos = end
+    level++
   }
 
-  let labelEnd = -1
-
-  if (found) {
-    labelEnd = state.pos
-  }
-
-  // restore old state
   state.pos = oldPos
-
+  // A closing bracket may still exist beyond a temporary posMax.
+  if (labelEnd >= 0 || max === state.src.length) cache[start] = labelEnd
   return labelEnd
 }

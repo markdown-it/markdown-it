@@ -202,6 +202,20 @@ describe('Plugins', function () {
 })
 
 describe('Misc', function () {
+  it('Should scan the text inside matched and unmatched brackets only once', function () {
+    const md = markdownit()
+    const skipToken = md.inline.skipToken
+    let scans = 0
+
+    md.inline.skipToken = function (state) {
+      if (state.src[state.pos] === 'x') scans++
+      skipToken.call(this, state)
+    }
+
+    assert.equal(md.renderInline('![[[x]]](i) [[[x'), '<img src="i" alt="[[x]]"> [[[x')
+    assert.equal(scans, 2)
+  })
+
   it('Should store reference labels in token metadata', function () {
     const md = markdownit()
     const tokens = md.parse('[text][foo bar]\n\n![alt][FOO   BAR]\n\n[Foo Bar]: /url', {})
