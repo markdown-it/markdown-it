@@ -1,7 +1,6 @@
 // Process ![image](<src> "title")
 
 import { normalizeReference, isSpace } from '../common/utils.ts'
-import type Token from '../token.ts'
 import type StateInline from './state_inline.ts'
 
 export default function image (state: StateInline, silent: boolean): boolean {
@@ -146,21 +145,36 @@ export default function image (state: StateInline, silent: boolean): boolean {
   // so all that's left to do is to call tokenizer.
   //
   if (!silent) {
-    const content = state.src.slice(labelStart, labelEnd)
-
-    const tokens: Token[] = []
-    state.md.inline.parse(
-      content,
-      state.md,
-      state.env,
-      tokens
-    )
-
     const token = state.push('image', 'img', 0)
     const attrs: Array<[string, string]> = [['src', href], ['alt', '']]
     token.attrs = attrs
-    token.children = tokens
-    token.content = content
+    token.children = []
+    token.content = state.src.slice(labelStart, labelEnd)
+
+    if (labelStart < labelEnd) {
+      // Keep the source and skipToken cache, but collect the description's
+      // tokens and emphasis pairs separately. push() flushed the pending text.
+      const { tokens, tokens_meta, delimiters, _prev_delimiters, level, linkLevel } = state
+
+      state.pos = labelStart
+      state.posMax = labelEnd
+      state.tokens = token.children
+      state.tokens_meta = []
+      state.delimiters = []
+      state._prev_delimiters = []
+      state.level = state.pendingLevel = 0
+      state.linkLevel = 0
+
+      state.md.inline.tokenize(state)
+      for (const rule of state.md.inline.ruler2.getRules('')) { rule(state) }
+
+      state.tokens = tokens
+      state.tokens_meta = tokens_meta
+      state.delimiters = delimiters
+      state._prev_delimiters = _prev_delimiters
+      state.level = state.pendingLevel = level
+      state.linkLevel = linkLevel
+    }
 
     if (title) {
       attrs.push(['title', title])
