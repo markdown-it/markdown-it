@@ -210,6 +210,17 @@ describe('Misc', function () {
     assert.deepEqual(Object.keys(env.references), ['A'.repeat(999)])
   })
 
+  it('Should block shortcut references only up to 999 code points in the second label, #1226', function () {
+    const md = markdownit()
+    const valid = '😀'.repeat(999)
+    const tooLong = 'a'.repeat(1000)
+
+    assert.strictEqual(md.render(`[foo][${valid}]\n\n[foo]: /url`),
+      `<p>[foo][${valid}]</p>\n`)
+    assert.strictEqual(md.render(`![foo][${tooLong}]\n\n[foo]: /url`),
+      `<p><img src="/url" alt="foo">[${tooLong}]</p>\n`)
+  })
+
   it('Should share the reference budget across links, images and paragraphs', function () {
     const md = markdownit()
     // Each [a] costs 49999 characters, leaving room for exactly one [b].

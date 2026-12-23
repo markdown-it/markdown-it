@@ -924,3 +924,15 @@ the label cancels the link (CommonMark 0.31.2 6.1).
 .
 <p>[foo <code>bar](/url)</code> baz</p>
 .
+
+Nested brackets in the second label allow a shortcut reference, #1226.
+.
+[foo][bar [baz]]
+
+![foo][bar [baz]]
+
+[foo]: /url
+.
+<p><a href="/url">foo</a>[bar [baz]]</p>
+<p><img src="/url" alt="foo">[bar [baz]]</p>
+.
