@@ -778,6 +778,116 @@ bar
 </blockquote>
 .
 
+Issue #1248. Indented block markers continue the paragraph in nested blockquotes.
+.
+>> a
+    # h
+    ---
+    ~~~
+    - item
+    1. item
+    <div>
+.
+<blockquote>
+<blockquote>
+<p>a
+# h
+—
+~~~
+- item
+1. item
+<div></p>
+</blockquote>
+</blockquote>
+.
+
+Issue #1248. Lazy continuations can omit all or some of the blockquote markers.
+.
+>>> a
+	# h
+>     - item
+>>> b
+> # outer
+.
+<blockquote>
+<blockquote>
+<blockquote>
+<p>a
+# h
+- item
+b</p>
+</blockquote>
+</blockquote>
+<h1>outer</h1>
+</blockquote>
+.
+
+Issue #1248. Indentation is relative to the list item containing the blockquotes.
+.
+- >> a
+      # h
+     # heading
+- b
+.
+<ul>
+<li>
+<blockquote>
+<blockquote>
+<p>a
+# h</p>
+</blockquote>
+</blockquote>
+<h1>heading</h1>
+</li>
+<li>b</li>
+</ul>
+.
+
+Issue #1248. Unindented block markers still terminate nested blockquotes.
+.
+>> a
+# h
+>> b
+---
+>> c
+- item
+.
+<blockquote>
+<blockquote>
+<p>a</p>
+</blockquote>
+</blockquote>
+<h1>h</h1>
+<blockquote>
+<blockquote>
+<p>b</p>
+</blockquote>
+</blockquote>
+<hr>
+<blockquote>
+<blockquote>
+<p>c</p>
+</blockquote>
+</blockquote>
+<ul>
+<li>item</li>
+</ul>
+.
+
+Issue #1248. An indented line after a heading has no paragraph to continue.
+.
+>> # h
+    - item
+.
+<blockquote>
+<blockquote>
+<h1>h</h1>
+</blockquote>
+</blockquote>
+<pre><code>- item
+</code></pre>
+.
+
 Coverage, entities with code > 10FFFF. Made this way for compatibility with commonmark.js.
 .
 &#x110000;
