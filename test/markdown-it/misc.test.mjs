@@ -210,6 +210,19 @@ describe('Misc', function () {
     assert.deepEqual(Object.keys(env.references), ['A'.repeat(999)])
   })
 
+  it('Should limit shortcut and collapsed reference labels to 999 code points', function () {
+    const md = markdownit()
+    const valid = '😀' + 'a'.repeat(998)
+    const tooLong = valid + ' ' // Both labels normalize to the same key.
+    const def = `\n\n[${valid}]: /url`
+
+    assert.strictEqual(md.render(`[${valid}]${def}`), `<p><a href="/url">${valid}</a></p>\n`)
+    assert.strictEqual(md.render(`[${tooLong}]${def}`), `<p>[${tooLong}]</p>\n`)
+
+    assert.strictEqual(md.render(`![${valid}][]${def}`), `<p><img src="/url" alt="${valid}"></p>\n`)
+    assert.strictEqual(md.render(`![${tooLong}][]${def}`), `<p>![${tooLong}][]</p>\n`)
+  })
+
   it('Should block shortcut references only up to 999 code points in the second label, #1226', function () {
     const md = markdownit()
     const valid = '😀'.repeat(999)
