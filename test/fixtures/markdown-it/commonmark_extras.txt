@@ -1152,3 +1152,31 @@ Nested brackets in the second label allow a shortcut reference, #1226.
 <p><a href="/url">foo</a>[bar [baz]]</p>
 <p><img src="/url" alt="foo">[bar [baz]]</p>
 .
+
+Indented headings remain lazy continuations in nested blockquotes, #1248.
+.
+>> a
+    # h
+.
+<blockquote>
+<blockquote>
+<p>a
+# h</p>
+</blockquote>
+</blockquote>
+.
+
+Indented list markers remain lazy continuations until a block interrupts, #1248.
+.
+>> a
+    - item
+   # h
+.
+<blockquote>
+<blockquote>
+<p>a
+- item</p>
+</blockquote>
+</blockquote>
+<h1>h</h1>
+.
