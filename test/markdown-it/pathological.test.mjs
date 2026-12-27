@@ -139,6 +139,11 @@ describe('Pathological sequences speed', {
   })
 
   describe('Markdown-it', () => {
+    it('sparse image label positions', async () => {
+      const src = ':![[^a][^a]'.repeat(40000)
+      assert.strictEqual(await test_pattern(src), `<p>${src}</p>\n`)
+    })
+
     it('nested images with nested brackets in the description', async () => {
       // Stay below maxNesting (100). The definition enables shortcut reference lookups.
       const description = '['.repeat(49) + 'a\n'.repeat(100000) + ']'.repeat(49)
