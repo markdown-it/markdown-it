@@ -2,11 +2,11 @@ import type StateInline from '../rules_inline/state_inline.ts'
 
 /** Finds the end of a link or image label (`[label]`). */
 export default function parseLinkLabel (state: StateInline, start: number, disableNested?: boolean): number {
-  const cache = disableNested
-    ? (state.linkLabelEnds ??= {})
-    : (state.imageLabelEnds ??= {})
+  const cache: Map<number, number> = disableNested
+    ? (state.linkLabelEnds ??= new Map())
+    : (state.imageLabelEnds ??= new Map())
   const max = state.posMax
-  const cached = cache[start]
+  const cached = cache.get(start)
   if (cached !== undefined) return cached < max ? cached : -1
 
   const oldPos = state.pos
@@ -35,14 +35,15 @@ export default function parseLinkLabel (state: StateInline, start: number, disab
 
     // Even for a literal '[', skipToken may have found the matching ']'.
     // Images can reuse a link's match, but a nested link only rules out another link.
-    if (cache[prevPos] === -1) break
-    const end = cache[prevPos] ?? state.linkLabelEnds?.[prevPos]
+    const nestedEnd = cache.get(prevPos)
+    if (nestedEnd === -1) break
+    const end = nestedEnd ?? state.linkLabelEnds?.get(prevPos)
     if (end !== undefined && end >= 0) state.pos = end
     level++
   }
 
   state.pos = oldPos
   // A closing bracket may still exist beyond a temporary posMax.
-  if (labelEnd >= 0 || max === state.src.length) cache[start] = labelEnd
+  if (labelEnd >= 0 || max === state.src.length) cache.set(start, labelEnd)
   return labelEnd
 }

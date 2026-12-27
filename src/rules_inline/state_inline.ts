@@ -34,8 +34,10 @@ class StateInline {
   cache: Record<number, number> = {}
 
   // Opening bracket => closing bracket, or -1. Only images allow nested links.
-  linkLabelEnds?: Record<number, number>
-  imageLabelEnds?: Record<number, number>
+  // Sparse offsets can make V8 repeatedly switch an object's indexed storage
+  // between an array and a dictionary, copying the cache each time.
+  linkLabelEnds?: Map<number, number>
+  imageLabelEnds?: Map<number, number>
 
   // backtick run length => position of its last run, built lazily on first use
   backticks: Record<number, number> = {}
