@@ -1193,3 +1193,93 @@ Blank lines between nested items make only the inner list loose, #1253.
 <li>outer</li>
 </ul>
 .
+
+Indented lazy continuation lines with block markers stay inside nested blockquotes, #1248.
+.
+>> a
+    # h
+.
+<blockquote>
+<blockquote>
+<p>a
+# h</p>
+</blockquote>
+</blockquote>
+.
+
+Same for other block markers (hr, fence, list, html block), #1248.
+.
+>> a
+    ---
+
+>> b
+    ~~~
+
+>> c
+    - item
+
+>> d
+    1. item
+
+>> e
+    <div>
+.
+<blockquote>
+<blockquote>
+<p>a
+—</p>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<p>b
+~~~</p>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<p>c
+- item</p>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<p>d
+1. item</p>
+</blockquote>
+</blockquote>
+<blockquote>
+<blockquote>
+<p>e
+<div></p>
+</blockquote>
+</blockquote>
+.
+
+Indented lazy continuation inside a three-level blockquote, #1248.
+.
+>>> a
+    # h
+.
+<blockquote>
+<blockquote>
+<blockquote>
+<p>a
+# h</p>
+</blockquote>
+</blockquote>
+</blockquote>
+.
+
+Non-lazy block marker inside an outer blockquote still terminates the inner blockquote, #1248.
+.
+> > a
+> # h
+.
+<blockquote>
+<blockquote>
+<p>a</p>
+</blockquote>
+<h1>h</h1>
+</blockquote>
+.

@@ -143,11 +143,15 @@ export default function blockquote (state: StateBlock, startLine: number, endLin
     if (lastLineEmpty) { break }
 
     // Case 3: another tag found.
+    // Skip terminator rules if an outer blockquote already marked this line as a lazy continuation,
+    // because its original indentation (>= 4) has been replaced with -1.
     let terminate = false
-    for (let i = 0, l = terminatorRules.length; i < l; i++) {
-      if (terminatorRules[i](state, nextLine, endLine, true)) {
-        terminate = true
-        break
+    if (state.sCount[nextLine] >= 0) {
+      for (let i = 0, l = terminatorRules.length; i < l; i++) {
+        if (terminatorRules[i](state, nextLine, endLine, true)) {
+          terminate = true
+          break
+        }
       }
     }
 
