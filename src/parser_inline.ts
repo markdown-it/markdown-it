@@ -93,9 +93,10 @@ class ParserInline {
     const len = rules.length
     const maxNesting = state.md.options.maxNesting
     const cache = state.cache
+    const cached = cache.get(pos)
 
-    if (typeof cache[pos] !== 'undefined') {
-      state.pos = cache[pos]
+    if (cached !== undefined) {
+      state.pos = cached
       return
     }
 
@@ -132,7 +133,7 @@ class ParserInline {
     }
 
     if (!ok) { state.pos++ }
-    cache[pos] = state.pos
+    cache.set(pos, state.pos)
   }
 
   // Generate tokens for input range

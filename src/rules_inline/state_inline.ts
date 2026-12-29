@@ -31,7 +31,9 @@ class StateInline {
 
   // Stores { start: end } pairs. Useful for backtrack
   // optimization of pairs parse (emphasis, strikes).
-  cache: Record<number, number> = {}
+  // Map, because sparse offsets can make V8 repeatedly switch an object
+  // between array and dictionary storage.
+  cache: Map<number, number> = new Map()
 
   // Opening bracket => closing bracket, or -1. Only images allow nested links.
   // Sparse offsets can make V8 repeatedly switch an object's indexed storage

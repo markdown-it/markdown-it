@@ -212,7 +212,7 @@ function updateResult () {
   if (defaults._view === 'src') {
     qs('.result-src-content').textContent = mdSrc.render(source)
   } else if (defaults._view === 'debug') {
-    qs('.result-debug-content').textContent = JSON.stringify(mdSrc.parse(source, { references: {} }), null, 2)
+    qs('.result-debug-content').textContent = JSON.stringify(mdSrc.parse(source, {}), null, 2)
   } else { /* defaults._view === 'html' */
     qs('.result-html').innerHTML = mdHtml.render(source)
   }

@@ -16,7 +16,7 @@ interface Replacement {
   ch: string
 }
 
-type ReplacementMap = Record<string, Replacement[]>
+type ReplacementMap = Map<number, Replacement[]>
 
 interface QuoteOpener {
   tokenIdx: number
@@ -50,11 +50,13 @@ function addReplacement (
   pos: number,
   ch: string
 ) {
-  if (!replacements[tokenIdx]) {
-    replacements[tokenIdx] = []
-  }
+  const list = replacements.get(tokenIdx)
 
-  replacements[tokenIdx].push({ pos, ch })
+  if (list) {
+    list.push({ pos, ch })
+  } else {
+    replacements.set(tokenIdx, [{ pos, ch }])
+  }
 }
 
 function applyReplacements (str: string, replacements: Replacement[]) {
@@ -78,8 +80,10 @@ function process_inlines (tokens: Token[], state: StateCore) {
 
   const stack: QuoteOpener[] = []
   const heads: QuoteHeads = { single: -1, double: -1 }
-  // token index -> list of replacements in the original token content
-  const replacements: ReplacementMap = {}
+  // token index -> list of replacements in the original token content.
+  // Map, because sparse indexes can make V8 repeatedly switch an object
+  // between array and dictionary storage.
+  const replacements: ReplacementMap = new Map()
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
@@ -237,9 +241,8 @@ function process_inlines (tokens: Token[], state: StateCore) {
     }
   }
 
-  Object.keys(replacements).forEach(function (tokenIdx) {
-    const idx = Number(tokenIdx)
-    tokens[idx].content = applyReplacements(tokens[idx].content, replacements[tokenIdx])
+  replacements.forEach(function (list, tokenIdx) {
+    tokens[tokenIdx].content = applyReplacements(tokens[tokenIdx].content, list)
   })
 }
 

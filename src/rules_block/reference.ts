@@ -226,7 +226,10 @@ export default function reference (state: StateBlock, startLine: number, _endLin
   if (silent) { return true }
 
   if (typeof state.env.references === 'undefined') {
-    state.env.references = {}
+    // Numeric labels can make V8 repeatedly switch the object between array and
+    // dictionary storage. A Map would break the public `env.references` contract,
+    // so for now force dictionary mode with a custom property descriptor.
+    state.env.references = Object.defineProperty({}, 0xFFFFFFFE, { value: undefined, writable: true })
   }
   if (typeof state.env.references[label] === 'undefined') {
     state.env.references[label] = { title, href }
