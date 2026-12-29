@@ -245,15 +245,13 @@ export default function list (state: StateBlock, startLine: number, endLine: num
     state.tShift[nextLine] = contentStart - state.bMarks[nextLine]
     state.sCount[nextLine] = offset
 
-    if (contentStart >= max && state.isEmpty(nextLine + 1)) {
-      // workaround for this case
-      // (list item is empty, list terminates before "foo"):
-      // ~~~~~~~~
-      //   -
-      //
-      //     foo
-      // ~~~~~~~~
-      state.line = Math.min(state.line + 2, endLine)
+    const followingLine = nextLine + 1
+
+    if (contentStart >= max && (followingLine >= endLine || state.isEmpty(followingLine))) {
+      // A blank line after a bare marker ends the item.
+      // Skip blank lines before checking for the next item.
+      state.line = followingLine
+      while (state.line < endLine && state.isEmpty(state.line)) state.line++
     } else {
       state.md.block.tokenize(state, nextLine, endLine)
     }
