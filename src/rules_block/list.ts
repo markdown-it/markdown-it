@@ -253,7 +253,7 @@ export default function list (state: StateBlock, startLine: number, endLine: num
       //
       //     foo
       // ~~~~~~~~
-      state.line = Math.min(state.line + 2, endLine)
+      state.line = Math.min(state.skipEmptyLines(nextLine + 1), endLine)
     } else {
       state.md.block.tokenize(state, nextLine, endLine)
     }

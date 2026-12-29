@@ -1152,3 +1152,44 @@ Nested brackets in the second label allow a shortcut reference, #1226.
 <p><a href="/url">foo</a>[bar [baz]]</p>
 <p><img src="/url" alt="foo">[bar [baz]]</p>
 .
+
+Multiple blank lines after empty items keep the ordered list together, #1253.
+.
+1.
+
+
+2.
+
+
+3. three
+.
+<ol>
+<li></li>
+<li></li>
+<li>
+<p>three</p>
+</li>
+</ol>
+.
+
+Blank lines after an empty bullet loosen only the nested list, #1253.
+.
+1. *
+
+
+
+   * nested
+2. outer
+.
+<ol>
+<li>
+<ul>
+<li></li>
+<li>
+<p>nested</p>
+</li>
+</ul>
+</li>
+<li>outer</li>
+</ol>
+.
