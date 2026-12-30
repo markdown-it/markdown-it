@@ -144,6 +144,24 @@ describe('Pathological sequences speed', {
       assert.strictEqual(await test_pattern(src), `<p>${src}</p>\n`)
     })
 
+    it('sparse nested brackets', async () => {
+      // Exceed maxNesting (100) by one
+      await test_pattern(('['.repeat(101) + 'a'.repeat(1030)).repeat(1200))
+    })
+
+    it('sparse numeric reference labels', async () => {
+      await test_pattern(Array(800 * 180).fill(0).map(function (_, x) {
+        return `[${1100 * Math.ceil((x + 1) / 180) - x % 180}]: a\n`
+      }).join(''))
+    })
+
+    it('sparse smartquotes', async () => {
+      await test_pattern(
+        ('*a*a\n"'.repeat(171) + '*a*a' + '"'.repeat(171) + ' ').repeat(800),
+        { typographer: true }
+      )
+    })
+
     it('nested images with nested brackets in the description', async () => {
       // Stay below maxNesting (100). The definition enables shortcut reference lookups.
       const description = '['.repeat(49) + 'a\n'.repeat(100000) + ']'.repeat(49)
