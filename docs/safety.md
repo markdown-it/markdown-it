@@ -39,3 +39,19 @@ always add prefixes to avoid DOM clobbering. See [discussion](https://github.com
 
 So, if you decide to use plugins that add extended class syntax or
 autogenerating header anchors - be careful.
+
+
+## External link references
+
+Normally, you should let `markdown-it` initialize `env.references`
+itself. There is no need to pass `{ references: {} }`.
+
+If you provide your own reference storage, be aware that V8 can exhibit
+quadratic performance when inserting sparse numeric keys into plain
+objects. This can cause a denial of service when parsing untrusted input.
+
+To avoid this, either initialize your object the same way `markdown-it`
+does (see `src/rules_block/reference.ts`), or use a `Proxy` to forward
+property reads and writes to a `Map`.
+
+The switch to `Map` is planned for the next major release.
