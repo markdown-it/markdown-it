@@ -197,7 +197,8 @@ export default function blockquote (state: StateBlock, startLine: number, endLin
 
   state.lineMax = oldLineMax
   state.parentType = oldParentType
-  lines[1] = state.line
+  lines[1] = Math.max(state.contentLine, startLine + 1)
+  state.contentLine = lines[1]
 
   // Restore original tShift; this might not be necessary since the parser
   // has already been here, but just to make sure we can do that.

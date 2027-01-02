@@ -63,6 +63,7 @@ class ParserBlock {
     state.afterReference = false
     let line = startLine
     let hasEmptyLines = false
+    let contentLine = startLine
 
     while (line < endLine) {
       state.line = line = state.skipEmptyLines(line)
@@ -94,6 +95,7 @@ class ParserBlock {
       // situation and we should not care about content.
       if (state.level >= maxNesting) {
         state.line = endLine
+        contentLine = endLine
         break
       }
 
@@ -107,11 +109,16 @@ class ParserBlock {
       let ok = false
 
       for (let i = 0; i < len; i++) {
+        // Container rules report their content end via `contentLine`.
+        // Reset it so leaf rules can be recognized by the sentinel value.
+        state.contentLine = -1
         ok = rules[i](state, line, endLine, false)
         if (ok) {
           if (prevLine >= state.line) {
             throw new Error("block rule didn't increment state.line")
           }
+          if (state.contentLine < 0) state.contentLine = state.line
+          contentLine = state.contentLine
           state.afterReference = rules[i] === r_reference &&
             state.line < endLine && !state.isEmpty(state.line)
           break
@@ -139,6 +146,7 @@ class ParserBlock {
       }
     }
 
+    state.contentLine = contentLine
     state.afterReference = oldAfterReference
   }
 

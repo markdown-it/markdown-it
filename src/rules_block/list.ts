@@ -180,6 +180,8 @@ export default function list (state: StateBlock, startLine: number, endLine: num
   const oldParentType = state.parentType
   state.parentType = 'list'
 
+  let contentLine = nextLine
+
   while (nextLine < endLine) {
     pos = posAfterMarker
     max = state.eMarks[nextLine]
@@ -252,8 +254,10 @@ export default function list (state: StateBlock, startLine: number, endLine: num
       // Skip blank lines before checking for the next item.
       state.line = followingLine
       while (state.line < endLine && state.isEmpty(state.line)) state.line++
+      contentLine = nextLine + 1
     } else {
       state.md.block.tokenize(state, nextLine, endLine)
+      contentLine = Math.max(state.contentLine, nextLine + 1)
     }
 
     // If any of list item is tight, mark list as tight
@@ -273,8 +277,8 @@ export default function list (state: StateBlock, startLine: number, endLine: num
     token = state.push('list_item_close', 'li', -1)
     token.markup = String.fromCharCode(markerCharCode)
 
+    itemLines[1] = contentLine
     nextLine = state.line
-    itemLines[1] = nextLine
 
     if (nextLine >= endLine) { break }
 
@@ -317,7 +321,8 @@ export default function list (state: StateBlock, startLine: number, endLine: num
   }
   token.markup = String.fromCharCode(markerCharCode)
 
-  listLines[1] = nextLine
+  listLines[1] = contentLine
+  state.contentLine = contentLine
   state.line = nextLine
 
   state.parentType = oldParentType
