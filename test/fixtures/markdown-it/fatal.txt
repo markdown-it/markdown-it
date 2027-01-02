@@ -18,7 +18,7 @@ Should not throw exception on broken utf-16 surrogates sequence in URL [mailform
 .
 [foo](&#xD800;)
 .
-<p><a href="&amp;#xD800;">foo</a></p>
+<p><a href="%EF%BF%BD">foo</a></p>
 .
 
 

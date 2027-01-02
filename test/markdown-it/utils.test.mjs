@@ -78,4 +78,38 @@ describe('Utils', function () {
       assert.strictEqual(unescapeMd('\\' + ch), ch)
     })
   })
+
+  it('unescapeAll', function () {
+    const unescapeAll = utils.unescapeAll
+
+    // valid decimal (1-7 digits) and hex (1-6 digits) numeric references
+    assert.strictEqual(unescapeAll('&#35;'), '#')
+    assert.strictEqual(unescapeAll('&#0000035;'), '#')
+    assert.strictEqual(unescapeAll('&#x23;'), '#')
+    assert.strictEqual(unescapeAll('&#X000023;'), '#')
+
+    // invalid code points map to U+FFFD
+    assert.strictEqual(unescapeAll('&#0;'), '\uFFFD')
+    assert.strictEqual(unescapeAll('&#x0;'), '\uFFFD')
+    assert.strictEqual(unescapeAll('&#xD800;'), '\uFFFD')
+    assert.strictEqual(unescapeAll('&#x110000;'), '\uFFFD')
+    assert.strictEqual(unescapeAll('&#9999999;'), '\uFFFD')
+
+    // overlong numeric references (>7 decimal digits or >6 hex digits) stay literal
+    assert.strictEqual(unescapeAll('&#00000035;'), '&#00000035;')
+    assert.strictEqual(unescapeAll('&#99999999;'), '&#99999999;')
+    assert.strictEqual(unescapeAll('&#x0000023;'), '&#x0000023;')
+    assert.strictEqual(unescapeAll('&#X0000023;'), '&#X0000023;')
+
+    // malformed numeric references stay literal
+    assert.strictEqual(unescapeAll('&#;'), '&#;')
+    assert.strictEqual(unescapeAll('&#x;'), '&#x;')
+    assert.strictEqual(unescapeAll('&#12a;'), '&#12a;')
+
+    // named entities and backslash escapes remain unaffected
+    assert.strictEqual(unescapeAll('&ouml;'), 'ö')
+    assert.strictEqual(unescapeAll('&MadeUpEntity;'), '&MadeUpEntity;')
+    assert.strictEqual(unescapeAll('\\&#35;'), '&#35;')
+    assert.strictEqual(unescapeAll('\\&#0;'), '&#0;')
+  })
 })

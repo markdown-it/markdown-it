@@ -1193,3 +1193,17 @@ Blank lines between nested items make only the inner list loose, #1253.
 <li>outer</li>
 </ul>
 .
+
+Numeric character references in link titles, destinations, and fence info strings follow CommonMark, #1256.
+.
+[foo](/url "&#0; &#0000035; &#00000035; &#x000023; &#x0000023;")
+
+[bar](/&#00000035;)
+
+```&#0;
+```
+.
+<p><a href="/url" title="� # &amp;#00000035; # &amp;#x0000023;">foo</a></p>
+<p><a href="/&amp;#00000035;">bar</a></p>
+<pre><code class="�"></code></pre>
+.
