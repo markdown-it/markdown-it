@@ -34,6 +34,11 @@ class StateBlock {
   blkIndent = 0
   line = 0 // line index in src
   lineMax = 0 // lines count
+  // End line (exclusive) of the last block parsed by the latest call to
+  // `block.tokenize()`. Unlike `line`, it doesn't include trailing blank lines
+  // skipped before that call returns. Container rules should use it for `map`
+  // and set it to their own content end before returning.
+  contentLine = 0
   tight = false // loose/tight mode for lists
   listIndent = -1 // indent of the current list block (-1 if there isn't any)
 
